@@ -1,0 +1,415 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Real-world GA4 obfuscated e-commerce session analytics (December 2020) for Unfold — Predictive Process Intelligence.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [
+    {
+      "title": "Process Intelligence Demo",
+      "type": "link",
+      "url": "d/unfold-process-intelligence-demo",
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "targetBlank": false
+    },
+    {
+      "title": "Predictive Intelligence",
+      "type": "link",
+      "url": "d/unfold-predictive-intelligence",
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "title": "Scenario Lab",
+      "type": "link",
+      "url": "d/unfold-scenario-lab",
+      "icon": "dashboard",
+      "includeVars": true,
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "unfold-postgres"
+      },
+      "gridPos": {
+        "h": 16,
+        "w": 14,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "accentColor": "#b5ed65",
+        "dropoffWarningThreshold": 25
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "unfold-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH filtered_cohorts AS (\n  SELECT\n    pi.instance_id,\n    pi.process_id\n  FROM process_instances pi\n  JOIN processes p\n    ON p.process_id = pi.process_id\n  WHERE p.process_key = 'ga4_real_ecommerce'\n    AND $__timeFilter(pi.cohort_started_at)\n    AND pi.device_category IN (${device_category:sqlstring})\n    AND pi.first_user_source IN (${first_user_source:sqlstring})\n)\nSELECT\n  ps.stage_order,\n  ps.stage_name,\n  COUNT(DISTINCT se.instance_id)::INTEGER AS entry_count\nFROM process_stages ps\nJOIN processes p\n  ON p.process_id = ps.process_id\nLEFT JOIN filtered_cohorts fc\n  ON fc.process_id = ps.process_id\nLEFT JOIN stage_events se\n  ON se.instance_id = fc.instance_id\n  AND se.stage_id = ps.stage_id\nWHERE p.process_key = 'ga4_real_ecommerce'\nGROUP BY ps.stage_order, ps.stage_name\nORDER BY ps.stage_order ASC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Unfold — GA4 Real E-commerce Journey",
+      "type": "paypulselabs-paypulseai-panel"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "unfold-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "minWidth": 52,
+            "wrapHeaderText": true
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Order"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Stage"
+            },
+            "properties": [
+              {
+                "id": "custom.wrapText",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Avg Step (s)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "displayName",
+                "value": "Avg. step time"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Transition %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "displayName",
+                "value": "Advanced"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Observed Funnel Loss %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "displayName",
+                "value": "Seq. drop-off"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 10,
+        "x": 14,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "frozenColumns": 1
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "unfold-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH filtered_cohorts AS (\n  SELECT\n    pi.instance_id,\n    pi.process_id\n  FROM process_instances pi\n  JOIN processes p\n    ON p.process_id = pi.process_id\n  WHERE p.process_key = 'ga4_real_ecommerce'\n    AND $__timeFilter(pi.cohort_started_at)\n    AND pi.device_category IN (${device_category:sqlstring})\n    AND pi.first_user_source IN (${first_user_source:sqlstring})\n),\nstage_agg AS (\n  SELECT\n    ps.stage_order,\n    ps.stage_name,\n    COUNT(DISTINCT se.instance_id)::INTEGER AS entry_count,\n    ROUND(AVG(se.duration_seconds)::NUMERIC, 1) AS avg_step_sec\n  FROM process_stages ps\n  JOIN processes p\n    ON p.process_id = ps.process_id\n  LEFT JOIN filtered_cohorts fc\n    ON fc.process_id = ps.process_id\n  LEFT JOIN stage_events se\n    ON se.instance_id = fc.instance_id\n    AND se.stage_id = ps.stage_id\n  WHERE p.process_key = 'ga4_real_ecommerce'\n  GROUP BY ps.stage_order, ps.stage_name\n),\nwindowed AS (\n  SELECT\n    stage_order,\n    stage_name,\n    entry_count,\n    LAG(entry_count) OVER (ORDER BY stage_order ASC) AS prev_entries,\n    avg_step_sec\n  FROM stage_agg\n)\nSELECT\n  stage_order AS \"Order\",\n  stage_name AS \"Stage\",\n  entry_count AS \"Sessions\",\n  CASE\n    WHEN prev_entries IS NULL OR prev_entries = 0 THEN NULL\n    ELSE ROUND((entry_count::NUMERIC / prev_entries) * 100, 2)\n  END AS \"Transition %\",\n  CASE\n    WHEN prev_entries IS NULL OR prev_entries = 0 THEN NULL\n    ELSE ROUND(((prev_entries - entry_count)::NUMERIC / prev_entries) * 100, 2)\n  END AS \"Observed Funnel Loss %\",\n  avg_step_sec AS \"Avg Step (s)\"\nFROM windowed\nORDER BY stage_order ASC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Stage transitions & elapsed time",
+      "type": "table",
+      "description": "Average elapsed time from the preceding stage among cases that reached this stage in sequence."
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "unfold-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 10,
+        "x": 14,
+        "y": 8
+      },
+      "id": 3,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "unfold-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  COALESCE(pi.device_category, 'unknown') AS \"Device\",\n  COALESCE(pi.first_user_source, 'unknown') AS \"First-User Source\",\n  COUNT(*)::INTEGER AS \"Sessions\",\n  COUNT(*) FILTER (WHERE pi.outcome_detail = 'sequential_purchase')::INTEGER AS \"Seq Completions\",\n  ROUND((COUNT(*) FILTER (WHERE pi.outcome_detail = 'sequential_purchase')::NUMERIC / NULLIF(COUNT(*), 0)) * 100, 2) AS \"Seq Completion %\",\n  COUNT(*) FILTER (WHERE pi.outcome = 'completed')::INTEGER AS \"Observed Purchases\",\n  ROUND((COUNT(*) FILTER (WHERE pi.outcome = 'observed_non_completion')::NUMERIC / NULLIF(COUNT(*), 0)) * 100, 2) AS \"Observed Non-Completion %\"\nFROM process_instances pi\nJOIN processes p\n  ON p.process_id = pi.process_id\nWHERE p.process_key = 'ga4_real_ecommerce'\n  AND $__timeFilter(pi.cohort_started_at)\n  AND pi.device_category IN (${device_category:sqlstring})\n  AND pi.first_user_source IN (${first_user_source:sqlstring})\nGROUP BY COALESCE(pi.device_category, 'unknown'), COALESCE(pi.first_user_source, 'unknown')\nORDER BY COUNT(*) DESC, \"Device\" ASC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Device & First-User Acquisition Comparison",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "unfold-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "always"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 14,
+        "x": 0,
+        "y": 16
+      },
+      "id": 4,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "unfold-postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  DATE_TRUNC('day', pi.cohort_started_at AT TIME ZONE 'UTC') AS time,\n  COUNT(*)::INTEGER AS \"Sessions\",\n  COUNT(*) FILTER (WHERE pi.outcome = 'completed')::INTEGER AS \"Observed Purchases\",\n  COUNT(*) FILTER (WHERE pi.outcome_detail = 'sequential_purchase')::INTEGER AS \"Sequential Completions\"\nFROM process_instances pi\nJOIN processes p\n  ON p.process_id = pi.process_id\nWHERE p.process_key = 'ga4_real_ecommerce'\n  AND $__timeFilter(pi.cohort_started_at)\n  AND pi.device_category IN (${device_category:sqlstring})\n  AND pi.first_user_source IN (${first_user_source:sqlstring})\nGROUP BY 1\nORDER BY 1 ASC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Daily Completion Trends (December 2020)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "unfold-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 10,
+        "x": 14,
+        "y": 16
+      },
+      "id": 5,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "unfold-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT m.metric AS \"Diagnostic Metric\", m.value AS \"Value\"\nFROM vw_ga4_data_quality_diagnostics d\nCROSS JOIN LATERAL (\n  VALUES\n    ('Total Raw Events', d.total_raw_events::TEXT),\n    ('Unique Sessions', d.unique_sessions::TEXT),\n    ('Unique Users', d.unique_users::TEXT),\n    ('Timestamp Range (UTC)', TO_CHAR(d.earliest_event_time AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') || ' .. ' || TO_CHAR(d.latest_event_time AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')),\n    ('Rows with Missing Values', d.rows_with_missing_values::TEXT),\n    ('Sessions with Any Timestamp Tie', d.sessions_with_any_timestamp_tie::TEXT),\n    ('Sessions with Funnel-Stage Tie', d.sessions_with_funnel_stage_tie::TEXT),\n    ('Sessions with Observed Purchase', d.sessions_with_observed_purchase::TEXT),\n    ('Strict Sequential Completions', d.sequential_purchase_sessions::TEXT),\n    ('Non-Sequential Purchase Sessions', d.non_sequential_purchase_sessions::TEXT),\n    ('Observed Non-Completion Sessions', d.observed_non_completion_sessions::TEXT),\n    ('Skipped-Stage Sessions', d.sessions_with_skipped_stage::TEXT),\n    ('Out-of-Order Stage Sessions', d.sessions_with_out_of_order_stage::TEXT)\n) AS m(metric, value);",
+          "refId": "A"
+        }
+      ],
+      "title": "GA4 Data Quality Diagnostics",
+      "type": "table"
+    }
+  ],
+  "refresh": "",
+  "schemaVersion": 39,
+  "tags": ["unfold", "ga4", "real-world", "postgres"],
+  "templating": {
+    "list": [
+      {
+        "allValue": "",
+        "current": {
+          "selected": true,
+          "text": ["All"],
+          "value": ["$__all"]
+        },
+        "datasource": {
+          "type": "postgres",
+          "uid": "unfold-postgres"
+        },
+        "definition": "SELECT DISTINCT device_category FROM process_instances pi JOIN processes p ON p.process_id = pi.process_id WHERE p.process_key = 'ga4_real_ecommerce' AND device_category IS NOT NULL ORDER BY device_category;",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Device Category",
+        "multi": true,
+        "name": "device_category",
+        "options": [],
+        "query": "SELECT DISTINCT device_category FROM process_instances pi JOIN processes p ON p.process_id = pi.process_id WHERE p.process_key = 'ga4_real_ecommerce' AND device_category IS NOT NULL ORDER BY device_category;",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": "",
+        "current": {
+          "selected": true,
+          "text": ["All"],
+          "value": ["$__all"]
+        },
+        "datasource": {
+          "type": "postgres",
+          "uid": "unfold-postgres"
+        },
+        "definition": "SELECT DISTINCT first_user_source FROM process_instances pi JOIN processes p ON p.process_id = pi.process_id WHERE p.process_key = 'ga4_real_ecommerce' AND first_user_source IS NOT NULL ORDER BY first_user_source;",
+        "hide": 0,
+        "includeAll": true,
+        "label": "First-User Source",
+        "multi": true,
+        "name": "first_user_source",
+        "options": [],
+        "query": "SELECT DISTINCT first_user_source FROM process_instances pi JOIN processes p ON p.process_id = pi.process_id WHERE p.process_key = 'ga4_real_ecommerce' AND first_user_source IS NOT NULL ORDER BY first_user_source;",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "2020-12-01T00:00:00.000Z",
+    "to": "2020-12-31T23:59:59.000Z"
+  },
+  "timepicker": {},
+  "timezone": "utc",
+  "title": "Unfold — Real-World Analytics",
+  "uid": "unfold-real-world-analytics",
+  "version": 2,
+  "weekStart": ""
+}

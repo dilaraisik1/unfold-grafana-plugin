@@ -1,0 +1,293 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "PostgreSQL-backed process funnel, cohort analytics, and stage durations for Unfold — Predictive Process Intelligence.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [
+    {
+      "title": "Real-World Analytics",
+      "type": "link",
+      "url": "d/unfold-real-world-analytics",
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "targetBlank": false
+    },
+    {
+      "title": "Predictive Intelligence",
+      "type": "link",
+      "url": "d/unfold-predictive-intelligence",
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "targetBlank": false
+    },
+    {
+      "title": "Scenario Lab",
+      "type": "link",
+      "url": "d/unfold-scenario-lab",
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "targetBlank": false
+    }
+  ],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "unfold-postgres"
+      },
+      "gridPos": {
+        "h": 16,
+        "w": 15,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "accentColor": "#b5ed65",
+        "dropoffWarningThreshold": 25
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "unfold-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH filtered_cohorts AS (\n  SELECT\n    pi.instance_id,\n    pi.process_id\n  FROM process_instances pi\n  JOIN processes p\n    ON p.process_id = pi.process_id\n  WHERE p.process_key = '${process_key:raw}'\n    AND $__timeFilter(pi.cohort_started_at)\n)\nSELECT\n  ps.stage_order,\n  ps.stage_name,\n  COUNT(DISTINCT se.instance_id)::INTEGER AS entry_count\nFROM process_stages ps\nJOIN processes p\n  ON p.process_id = ps.process_id\nLEFT JOIN filtered_cohorts fc\n  ON fc.process_id = ps.process_id\nLEFT JOIN stage_events se\n  ON se.instance_id = fc.instance_id\n  AND se.stage_id = ps.stage_id\nWHERE p.process_key = '${process_key:raw}'\nGROUP BY ps.stage_order, ps.stage_name\nORDER BY ps.stage_order ASC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Unfold — Sequential Process Funnel",
+      "type": "paypulselabs-paypulseai-panel"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "unfold-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "minWidth": 52,
+            "wrapHeaderText": true
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Order"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Stage"
+            },
+            "properties": [
+              {
+                "id": "custom.wrapText",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Avg Step (s)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "displayName",
+                "value": "Avg. step time"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Transition %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "displayName",
+                "value": "Advanced"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Drop-off %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "displayName",
+                "value": "Seq. drop-off"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 9,
+        "x": 15,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "frozenColumns": 1
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "unfold-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH filtered_events AS (\n  SELECT\n    csp.process_id,\n    csp.instance_id,\n    csp.stage_id,\n    csp.step_elapsed_seconds\n  FROM vw_case_stage_progression csp\n  WHERE csp.process_key = '${process_key:raw}'\n    AND $__timeFilter(csp.cohort_started_at)\n),\nstage_agg AS (\n  SELECT\n    ps.stage_order,\n    ps.stage_name,\n    COUNT(DISTINCT fe.instance_id)::INTEGER AS entry_count,\n    ROUND(AVG(fe.step_elapsed_seconds)::NUMERIC, 1) AS avg_step_sec\n  FROM process_stages ps\n  JOIN processes p\n    ON p.process_id = ps.process_id\n  LEFT JOIN filtered_events fe\n    ON fe.process_id = ps.process_id\n    AND fe.stage_id = ps.stage_id\n  WHERE p.process_key = '${process_key:raw}'\n  GROUP BY ps.stage_order, ps.stage_name\n),\nwindowed AS (\n  SELECT\n    stage_order,\n    stage_name,\n    entry_count,\n    LAG(entry_count) OVER (ORDER BY stage_order ASC) AS prev_entries,\n    avg_step_sec\n  FROM stage_agg\n)\nSELECT\n  stage_order AS \"Order\",\n  stage_name AS \"Stage\",\n  entry_count AS \"Entries\",\n  CASE\n    WHEN prev_entries IS NULL OR prev_entries = 0 THEN NULL\n    ELSE ROUND((entry_count::NUMERIC / prev_entries) * 100, 1)\n  END AS \"Transition %\",\n  CASE\n    WHEN prev_entries IS NULL OR prev_entries = 0 THEN NULL\n    ELSE ROUND(((prev_entries - entry_count)::NUMERIC / prev_entries) * 100, 1)\n  END AS \"Drop-off %\",\n  avg_step_sec AS \"Avg Step (s)\"\nFROM windowed\nORDER BY stage_order ASC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Stage transitions & elapsed time",
+      "type": "table",
+      "description": "Average elapsed time from the preceding stage among cases that reached this stage in sequence."
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "unfold-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 9,
+        "x": 15,
+        "y": 8
+      },
+      "id": 3,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "unfold-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  COALESCE(pi.segment_channel, 'Unknown') AS \"Channel\",\n  pi.outcome AS \"Outcome\",\n  COUNT(*)::INTEGER AS \"Cohorts\",\n  ROUND(\n    AVG(EXTRACT(EPOCH FROM (pi.completed_at - pi.cohort_started_at)))::NUMERIC,\n    1\n  ) AS \"Avg Total Duration (s)\"\nFROM process_instances pi\nJOIN processes p\n  ON p.process_id = pi.process_id\nWHERE p.process_key = '${process_key:raw}'\n  AND $__timeFilter(pi.cohort_started_at)\nGROUP BY COALESCE(pi.segment_channel, 'Unknown'), pi.outcome\nORDER BY \"Channel\" ASC, \"Outcome\" ASC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Cohort Outcomes by Channel",
+      "type": "table"
+    }
+  ],
+  "refresh": "",
+  "schemaVersion": 39,
+  "tags": ["unfold", "postgres", "process-intelligence"],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": "E-Commerce Customer Journey",
+          "value": "ecommerce_journey"
+        },
+        "datasource": {
+          "type": "postgres",
+          "uid": "unfold-postgres"
+        },
+        "definition": "SELECT process_name AS __text, process_key AS __value FROM processes WHERE is_active = TRUE ORDER BY process_name;",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Process",
+        "multi": false,
+        "name": "process_key",
+        "options": [],
+        "query": "SELECT process_name AS __text, process_key AS __value FROM processes WHERE is_active = TRUE ORDER BY process_name;",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "2026-12-01T00:00:00.000Z",
+    "to": "2026-12-09T00:00:00.000Z"
+  },
+  "timepicker": {},
+  "timezone": "utc",
+  "title": "Unfold — Process Intelligence Demo",
+  "uid": "unfold-process-intelligence-demo",
+  "version": 2,
+  "weekStart": ""
+}

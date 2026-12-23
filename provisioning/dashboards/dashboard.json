@@ -1,0 +1,102 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": 1,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "trlxrdZVk"
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 16,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "accentColor": "#a3e635",
+        "dropoffWarningThreshold": 25
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "trlxrdZVk"
+          },
+          "refId": "A",
+          "scenarioId": "raw_frame",
+          "rawFrameContent": "[\n  {\n    \"columns\": [\n      {\n        \"text\": \"stage_order\",\n        \"type\": \"number\"\n      },\n      {\n        \"text\": \"stage_name\",\n        \"type\": \"string\"\n      },\n      {\n        \"text\": \"entry_count\",\n        \"type\": \"number\"\n      }\n    ],\n    \"rows\": [\n      [1, \"Request Submitted\", 1200],\n      [2, \"Initial Screening\", 960],\n      [3, \"Document Verification\", 680],\n      [4, \"Managerial Approval\", 590],\n      [5, \"Completed & Closed\", 540]\n    ]\n  }\n]"
+        }
+      ],
+      "title": "Unfold — TestData Synthetic Funnel",
+      "type": "paypulselabs-paypulseai-panel"
+    },
+    {
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "trlxrdZVk"
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 8,
+        "x": 16,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "accentColor": "#a3e635",
+        "dropoffWarningThreshold": 25
+      },
+      "targets": [
+        {
+          "alias": "",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "trlxrdZVk"
+          },
+          "refId": "A",
+          "scenarioId": "no_data_points"
+        }
+      ],
+      "title": "Unfold — Empty Data Validation State",
+      "type": "paypulselabs-paypulseai-panel"
+    }
+  ],
+  "refresh": "",
+  "schemaVersion": 39,
+  "tags": ["unfold", "testdata"],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "Unfold — TestData Demo",
+  "uid": "a538aeff-5a8a-42a5-901c-938d896fdd6f",
+  "version": 2,
+  "weekStart": ""
+}

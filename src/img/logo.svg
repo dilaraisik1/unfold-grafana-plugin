@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="unfold.">
+  <rect x="1" y="1" width="38" height="38" rx="4" fill="#131619" stroke="#65705e"/>
+  <path d="M8 30V17l8-5v13l8-5V7l8 5v13l-8 5" fill="none" stroke="#b5ed65" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M16 25l8 5" fill="none" stroke="#b5ed65" stroke-width="2" stroke-linecap="round"/>
+</svg>

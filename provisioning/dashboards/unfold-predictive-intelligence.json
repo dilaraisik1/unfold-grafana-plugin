@@ -1,0 +1,76 @@
+{
+  "title": "Unfold — Predictive Intelligence",
+  "uid": "unfold-predictive-intelligence",
+  "description": "Predict an observed GA4 purchase using the first 60 seconds of an eligible session.",
+  "schemaVersion": 39,
+  "version": 2,
+  "timezone": "utc",
+  "time": {
+    "from": "2020-12-01T00:00:00.000Z",
+    "to": "2020-12-31T23:59:59.999Z"
+  },
+  "tags": ["unfold", "ga4"],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Purchase prediction",
+      "type": "paypulselabs-paypulseai-panel",
+      "datasource": {
+        "type": "postgres",
+        "uid": "unfold-postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "options": {
+        "mode": "prediction",
+        "accentColor": "#b5ed65"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "unfold-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  case_id,\n  user_id,\n  (EXTRACT(EPOCH FROM cohort_started_at) * 1000000)::double precision AS cohort_started_at_us,\n  page_view_count,\n  product_view_count,\n  add_to_cart_count,\n  checkout_event_count,\n  total_event_count,\n  highest_sequential_stage,\n  target_subsequent_purchase\nFROM vw_ga4_ml_case_features_60s\nWHERE $__timeFilter(cohort_started_at)\nORDER BY cohort_started_at, case_id;",
+          "refId": "A"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "title": "Process Intelligence Demo",
+      "type": "link",
+      "url": "d/unfold-process-intelligence-demo",
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "targetBlank": false
+    },
+    {
+      "title": "Real-World Analytics",
+      "type": "link",
+      "url": "d/unfold-real-world-analytics",
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "title": "Scenario Lab",
+      "type": "link",
+      "url": "d/unfold-scenario-lab",
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ]
+}

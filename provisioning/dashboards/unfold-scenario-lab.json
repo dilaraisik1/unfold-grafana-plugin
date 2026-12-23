@@ -1,0 +1,133 @@
+{
+  "title": "Unfold — Scenario Lab",
+  "uid": "unfold-scenario-lab",
+  "description": "Compare observed sequential GA4 stage counts with deterministic what-if scenarios.",
+  "schemaVersion": 39,
+  "version": 2,
+  "timezone": "utc",
+  "time": {
+    "from": "2020-12-01T00:00:00.000Z",
+    "to": "2020-12-31T23:59:59.000Z"
+  },
+  "tags": ["unfold", "ga4", "scenario"],
+  "templating": {
+    "list": [
+      {
+        "allValue": "",
+        "current": {
+          "selected": true,
+          "text": ["All"],
+          "value": ["$__all"]
+        },
+        "datasource": {
+          "type": "postgres",
+          "uid": "unfold-postgres"
+        },
+        "definition": "SELECT DISTINCT device_category FROM process_instances pi JOIN processes p ON p.process_id = pi.process_id WHERE p.process_key = 'ga4_real_ecommerce' AND device_category IS NOT NULL ORDER BY device_category;",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Device Category",
+        "multi": true,
+        "name": "device_category",
+        "options": [],
+        "query": "SELECT DISTINCT device_category FROM process_instances pi JOIN processes p ON p.process_id = pi.process_id WHERE p.process_key = 'ga4_real_ecommerce' AND device_category IS NOT NULL ORDER BY device_category;",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": "",
+        "current": {
+          "selected": true,
+          "text": ["All"],
+          "value": ["$__all"]
+        },
+        "datasource": {
+          "type": "postgres",
+          "uid": "unfold-postgres"
+        },
+        "definition": "SELECT DISTINCT first_user_source FROM process_instances pi JOIN processes p ON p.process_id = pi.process_id WHERE p.process_key = 'ga4_real_ecommerce' AND first_user_source IS NOT NULL ORDER BY first_user_source;",
+        "hide": 0,
+        "includeAll": true,
+        "label": "First-User Source",
+        "multi": true,
+        "name": "first_user_source",
+        "options": [],
+        "query": "SELECT DISTINCT first_user_source FROM process_instances pi JOIN processes p ON p.process_id = pi.process_id WHERE p.process_key = 'ga4_real_ecommerce' AND first_user_source IS NOT NULL ORDER BY first_user_source;",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "unfold-postgres"
+      },
+      "gridPos": {
+        "h": 20,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "accentColor": "#b5ed65",
+        "dropoffWarningThreshold": 25,
+        "mode": "scenario",
+        "showReliability": true,
+        "lowSampleSizeThreshold": 30
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "unfold-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH filtered_cohorts AS (\n  SELECT\n    pi.instance_id,\n    pi.process_id\n  FROM process_instances pi\n  JOIN processes p\n    ON p.process_id = pi.process_id\n  WHERE p.process_key = 'ga4_real_ecommerce'\n    AND $__timeFilter(pi.cohort_started_at)\n    AND pi.device_category IN (${device_category:sqlstring})\n    AND pi.first_user_source IN (${first_user_source:sqlstring})\n)\nSELECT\n  ps.stage_order,\n  ps.stage_name,\n  COUNT(DISTINCT se.instance_id)::INTEGER AS entry_count\nFROM process_stages ps\nJOIN processes p\n  ON p.process_id = ps.process_id\nLEFT JOIN filtered_cohorts fc\n  ON fc.process_id = ps.process_id\nLEFT JOIN stage_events se\n  ON se.instance_id = fc.instance_id\n  AND se.stage_id = ps.stage_id\nWHERE p.process_key = 'ga4_real_ecommerce'\nGROUP BY ps.stage_order, ps.stage_name\nORDER BY ps.stage_order ASC;",
+          "refId": "A"
+        }
+      ],
+      "title": "GA4 transition scenarios",
+      "type": "paypulselabs-paypulseai-panel"
+    }
+  ],
+  "links": [
+    {
+      "title": "Process Intelligence Demo",
+      "type": "link",
+      "url": "d/unfold-process-intelligence-demo",
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "targetBlank": false
+    },
+    {
+      "title": "Real-World Analytics",
+      "type": "link",
+      "url": "d/unfold-real-world-analytics",
+      "icon": "dashboard",
+      "includeVars": true,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "title": "Predictive Intelligence",
+      "type": "link",
+      "url": "d/unfold-predictive-intelligence",
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ]
+}

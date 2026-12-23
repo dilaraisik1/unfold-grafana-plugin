@@ -1,0 +1,14 @@
+@font-face {
+  font-family: 'Unfold Jakarta';
+  src: url('../img/fonts/PlusJakartaSans.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+.unfold-brand-mark {
+  display: block;
+  flex: 0 0 32px;
+  height: 32px;
+  background: center / contain no-repeat url('../img/logo.svg');
+}
